@@ -1,0 +1,213 @@
+<div class="intro">
+  <h2 id="contacto-titulo">Pide tu diagnóstico gratuito</h2>
+  <p>Cuéntanos quién eres y qué necesitas. Te contactaremos para fijar la conversación.</p>
+
+  <dl class="privacy-summary">
+    <dt>Responsable</dt>
+    <dd><app-company-field [value]="company.legalName" /></dd>
+    <dt>Finalidad</dt>
+    <dd>Responder a tu solicitud y, si lo marcas, enviarte comunicaciones comerciales.</dd>
+    <dt>Legitimación</dt>
+    <dd>Tu solicitud y tu consentimiento.</dd>
+    <dt>Destinatarios</dt>
+    <dd>
+      Proveedores que alojan los datos por encargo nuestro. No se ceden a terceros salvo obligación
+      legal.
+    </dd>
+    <dt>Derechos</dt>
+    <dd>
+      Acceder, rectificar, suprimir y otros, escribiendo a
+      <app-company-field [value]="company.email" />.
+    </dd>
+    <dt>Más información</dt>
+    <dd><a routerLink="/privacidad" target="_blank">Política de privacidad</a></dd>
+  </dl>
+</div>
+
+<div class="card">
+  @if (status() === 'sent') {
+    <div class="confirmation" tabindex="-1" role="status">
+      @if (gateway.demo) {
+        <h3>Prueba completada</h3>
+        <p>
+          El formulario funciona. Está en modo de prueba, así que
+          <strong>no se ha enviado ni guardado ningún dato</strong>.
+        </p>
+      } @else {
+        <h3>Solicitud enviada</h3>
+        <p>Gracias. Hemos recibido tus datos y te contactaremos para fijar el diagnóstico.</p>
+      }
+      <button type="button" class="button button-quiet" (click)="restart()">
+        Enviar otra solicitud
+      </button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" (focusin)="start()" novalidate>
+      <p class="hint">Los campos con * son obligatorios.</p>
+
+      <div class="field">
+        <label for="name">Nombre y apellidos *</label>
+        <input
+          id="name"
+          formControlName="name"
+          autocomplete="name"
+          [maxlength]="limits.name"
+          required
+          [attr.aria-invalid]="showError('name')"
+          [attr.aria-describedby]="showError('name') ? 'name-error' : null"
+        />
+        @if (showError('name')) {
+          <p class="error" id="name-error">Escribe tu nombre.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="email">Correo de trabajo *</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          [maxlength]="limits.email"
+          required
+          [attr.aria-invalid]="showError('email')"
+          [attr.aria-describedby]="showError('email') ? 'email-error' : null"
+        />
+        @if (showError('email')) {
+          <p class="error" id="email-error">
+            Escribe un correo válido, como nombre&#64;empresa.es.
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="company">Empresa *</label>
+        <input
+          id="company"
+          formControlName="company"
+          autocomplete="organization"
+          [maxlength]="limits.company"
+          required
+          [attr.aria-invalid]="showError('company')"
+          [attr.aria-describedby]="showError('company') ? 'company-error' : null"
+        />
+        @if (showError('company')) {
+          <p class="error" id="company-error">Escribe el nombre de tu empresa.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="companySize">Personas en la empresa *</label>
+        <select
+          id="companySize"
+          formControlName="companySize"
+          required
+          [attr.aria-invalid]="showError('companySize')"
+          [attr.aria-describedby]="showError('companySize') ? 'size-error' : null"
+        >
+          <option value="" disabled>Elige una opción</option>
+          @for (size of sizes; track size) {
+            <option [value]="size">{{ size }}</option>
+          }
+        </select>
+        @if (showError('companySize')) {
+          <p class="error" id="size-error">Elige el tamaño de tu empresa.</p>
+        }
+      </div>
+
+      <div class="field wide">
+        <label for="phone">Teléfono (opcional)</label>
+        <input
+          id="phone"
+          type="tel"
+          formControlName="phone"
+          autocomplete="tel"
+          [maxlength]="limits.phone"
+          [attr.aria-invalid]="showError('phone')"
+          [attr.aria-describedby]="showError('phone') ? 'phone-error' : null"
+        />
+        @if (showError('phone')) {
+          <p class="error" id="phone-error">Escribe entre 9 y 15 cifras, o deja el campo vacío.</p>
+        }
+      </div>
+
+      <fieldset
+        class="services wide"
+        [class.invalid]="submitted() && !selection.selected().length"
+        [attr.aria-describedby]="
+          submitted() && !selection.selected().length ? 'services-error' : null
+        "
+      >
+        <legend>¿Qué te interesa? *</legend>
+        <div class="button-group">
+          @for (service of services; track service) {
+            <label class="chip">
+              <input
+                type="checkbox"
+                [checked]="selection.selected().includes(service)"
+                (change)="toggle(service, $event)"
+              />
+              {{ names[service] }}
+            </label>
+          }
+        </div>
+        @if (submitted() && !selection.selected().length) {
+          <p class="error" id="services-error">Marca al menos un servicio.</p>
+        }
+      </fieldset>
+
+      <div class="field wide">
+        <label for="message">¿Algo que debamos saber? (opcional)</label>
+        <textarea
+          id="message"
+          formControlName="message"
+          rows="3"
+          [maxlength]="limits.message"
+        ></textarea>
+      </div>
+
+      <div class="trap" aria-hidden="true">
+        <label for="control">No rellenes este campo</label>
+        <input id="control" formControlName="control" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="wide">
+        <label class="consent">
+          <input
+            type="checkbox"
+            formControlName="privacyAccepted"
+            required
+            [attr.aria-invalid]="showError('privacyAccepted')"
+            [attr.aria-describedby]="showError('privacyAccepted') ? 'privacy-error' : null"
+          />
+          <span>
+            He leído la <a routerLink="/privacidad" target="_blank">política de privacidad</a> y
+            acepto que audito use mis datos para responder a esta solicitud. *
+          </span>
+        </label>
+        @if (showError('privacyAccepted')) {
+          <p class="error" id="privacy-error">Acepta la política de privacidad para enviar.</p>
+        }
+        <label class="consent">
+          <input type="checkbox" formControlName="marketingConsent" />
+          <span>Quiero recibir novedades y contenidos de audito por correo (opcional).</span>
+        </label>
+      </div>
+
+      <div class="wide">
+        @if (gateway.demo) {
+          <p class="notice">Modo de prueba: lo que escribas no se envía ni se guarda.</p>
+        }
+        @if (status() === 'failed') {
+          <p class="error" role="alert">
+            No se ha podido enviar la solicitud. Tus datos siguen en el formulario: inténtalo de
+            nuevo en unos minutos.
+          </p>
+        }
+        <button type="submit" class="button button-large" [disabled]="status() === 'sending'">
+          {{ status() === 'sending' ? 'Enviando…' : 'Pedir diagnóstico gratis' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

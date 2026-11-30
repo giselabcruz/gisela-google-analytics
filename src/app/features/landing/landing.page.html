@@ -1,0 +1,83 @@
+<section class="hero" aria-labelledby="titulo">
+  <div class="pitch">
+    <h1 id="titulo">¿Está tu empresa preparada para el RGPD y la NIS2?</h1>
+    <p>
+      En audito auditamos la protección de datos y la ciberseguridad de tu empresa, y te decimos qué
+      corregir primero.
+    </p>
+    <div class="actions">
+      <a
+        class="button button-large"
+        routerLink="/"
+        fragment="contacto"
+        (click)="analytics.track('pulsar_cta', { origen: 'portada' })"
+        >Pedir diagnóstico gratis</a
+      >
+      <a class="text-link" routerLink="/" fragment="servicios">Ver los servicios</a>
+    </div>
+    <p class="note">30 minutos, sin compromiso.</p>
+  </div>
+  <app-readiness-check />
+</section>
+
+<section id="servicios" class="section" aria-labelledby="servicios-titulo">
+  <h2 id="servicios-titulo">Qué podemos hacer por tu empresa</h2>
+  <div class="audits">
+    @for (service of audits; track service.id) {
+      <article>
+        <h3>{{ names[service.id] }}</h3>
+        <p>{{ service.summary }}</p>
+        <ul>
+          @for (point of service.points; track point) {
+            <li>{{ point }}</li>
+          }
+        </ul>
+        <a
+          class="button button-quiet"
+          routerLink="/"
+          fragment="contacto"
+          (click)="choose(service.id)"
+          >Me interesa<span class="visually-hidden">: {{ names[service.id] }}</span></a
+        >
+      </article>
+    }
+  </div>
+  <article class="firewall">
+    <div>
+      <h3>{{ names.firewall }}</h3>
+      <p>{{ firewall.summary }}</p>
+    </div>
+    <a class="button button-light" routerLink="/" fragment="contacto" (click)="choose('firewall')"
+      >Pedir una demostración</a
+    >
+  </article>
+</section>
+
+<section id="proceso" class="section" aria-labelledby="proceso-titulo">
+  <h2 id="proceso-titulo">Cómo trabajamos</h2>
+  <ol class="steps">
+    @for (step of steps; track step.title) {
+      <li>
+        <span class="pebble" aria-hidden="true">{{ $index + 1 }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<section id="preguntas" class="section questions" aria-labelledby="preguntas-titulo">
+  <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
+  <div>
+    @for (item of questions; track item.id) {
+      <details (toggle)="onToggle(item.id, $event)">
+        <summary>{{ item.question }}</summary>
+        <p>{{ item.answer }}</p>
+      </details>
+    }
+  </div>
+</section>
+
+<section id="contacto" class="section" aria-labelledby="contacto-titulo">
+  <app-lead-form />
+</section>
