@@ -26,6 +26,7 @@ Recién descargada, el formulario está en **modo de prueba**: funciona, pero no
 - [ ] Haz revisar el aviso legal y la política de privacidad (`src/app/features/legal/`).
 - [ ] La respuesta sobre **NIS2** tiene fecha (30/11/2026). Actualízala cuando se publique la ley española.
 
+
 ## Recibir los leads en una hoja de Google
 
 1. Crea una hoja de cálculo nueva en Google Sheets. Para datos reales, usa la cuenta de Google Workspace de la empresa, no una personal.
