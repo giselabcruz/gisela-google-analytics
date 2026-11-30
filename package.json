@@ -1,0 +1,21 @@
+{
+  "name": "panel-publicidad",
+  "private": true,
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "setup": "npm install && npm install --prefix server && npm install --prefix web",
+    "start": "concurrently -k -n api,web \"npm run dev --prefix server\" \"npm start --prefix web\"",
+    "test": "npm test --prefix server && npm test --prefix web -- --watch=false",
+    "lint": "npm run lint --prefix web",
+    "build": "npm run typecheck --prefix server && npm run build --prefix web",
+    "check": "npm run lint && npm run build && npm run build:pages && npm test",
+    "setup:ci": "npm ci && npm ci --prefix server && npm ci --prefix web",
+    "start:publica": "npm run start:pages --prefix web",
+    "build:pages": "npm run build:pages --prefix web --"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
