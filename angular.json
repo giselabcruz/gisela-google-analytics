@@ -4,7 +4,9 @@
   "cli": {
     "packageManager": "npm",
     "analytics": false,
-    "schematicCollections": ["angular-eslint"]
+    "schematicCollections": [
+      "angular-eslint"
+    ]
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -57,14 +59,6 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
-            },
-            "pages": {
-              "fileReplacements": [
-                {
-                  "replace": "src/app/data/data.providers.ts",
-                  "with": "src/app/data/data.providers.pages.ts"
-                }
-              ]
             }
           },
           "defaultConfiguration": "production"
@@ -77,15 +71,9 @@
             },
             "development": {
               "buildTarget": "web:build:development"
-            },
-            "pages": {
-              "buildTarget": "web:build:development,pages"
             }
           },
-          "defaultConfiguration": "development",
-          "options": {
-            "proxyConfig": "proxy.conf.json"
-          }
+          "defaultConfiguration": "development"
         },
         "test": {
           "builder": "@angular/build:unit-test"
@@ -93,7 +81,10 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
           }
         }
       }

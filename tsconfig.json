@@ -13,9 +13,7 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve",
-    "strict": true,
-    "paths": { "@shared/*": ["../shared/*"] },
-    "rewriteRelativeImportExtensions": true
+    "strict": true
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

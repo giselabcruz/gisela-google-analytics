@@ -1,103 +1,92 @@
-# Panel de publicidad de audito
+# Web de audito: servicios y captación de leads
 
-Panel que reúne las métricas de **Google Ads, Meta Ads y LinkedIn Ads**. Web en Angular 22 y un servidor intermedio en Node.
+Página en Angular 22 que presenta los servicios de audito (RGPD, NIS2, ISO 27001 y firewall) y recoge solicitudes de diagnóstico.
 
-## Puesta en marcha
+## Ponerla en marcha
 
-Requisito: Node.js 22.22.3 o superior (o 24.15+).
+Requisito: Node.js 22.22.3 o superior (o 24.15+). Con Node 24 LTS funciona.
 
 ```bash
-npm run setup     # instala dependencias (solo la primera vez)
-npm start         # arranca servidor y web
+npm install     # solo la primera vez
+npm start       # abre http://localhost:4200
 ```
-
-Abre http://localhost:4200. Sin credenciales funciona en **modo demostración** con datos inventados.
 
 | Comando | Para qué |
 |---|---|
 | `npm run check` | Lint, compilación y todas las pruebas |
-| `npm test` | Solo pruebas |
-| `npm run build` | Comprueba tipos y genera la web en `web/dist/` |
+| `npm run build` | Genera la web en `dist/web/browser/` |
+
+Recién descargada, el formulario está en **modo de prueba**: funciona, pero no envía ni guarda nada.
+
+## Antes de publicarla: revisa esto
+
+- [ ] Servicios, pasos y preguntas son un **borrador**: `src/app/features/landing/content.ts`.
+- [ ] Confirma que ofreces el **diagnóstico gratuito de 30 minutos**. Aparece en la portada (`landing.page.html`), en el formulario (`components/lead-form.html`), en `content.ts` y en la descripción de `src/index.html`.
+- [ ] Rellena los datos de la empresa en `src/app/site.config.ts` (se ven resaltados mientras falten).
+- [ ] Haz revisar el aviso legal y la política de privacidad (`src/app/features/legal/`).
+- [ ] La respuesta sobre **NIS2** tiene fecha (30/11/2026). Actualízala cuando se publique la ley española.
+
+## Recibir los leads en una hoja de Google
+
+1. Crea una hoja de cálculo nueva en Google Sheets. Para datos reales, usa la cuenta de Google Workspace de la empresa, no una personal.
+2. En la hoja: **Extensiones → Apps Script**. Borra lo que haya, pega el contenido de `apps-script/Codigo.gs` y guarda.
+3. Opcional: escribe tu correo en `NOTIFY_EMAIL` para recibir un aviso por cada solicitud.
+4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: **Yo**. Quién tiene acceso: **Cualquier usuario**.
+5. Autoriza los permisos y copia la URL que termina en `/exec`. Al abrirla debe aparecer "Receptor de solicitudes activo".
+6. Pégala en `leadEndpoint` dentro de `src/app/site.config.ts`.
+7. Envía una solicitud de prueba desde la web y comprueba que aparece en la pestaña **Leads**.
+
+Si cambias el script después: **Implementar → Gestionar implementaciones → editar → Nueva versión**.
+
+La hoja contiene datos personales: compártela solo con quien los necesite. La URL `/exec` es pública (va dentro de la web); el script valida los datos, descarta duplicados y limita a 40 solicitudes por hora, pero no es una protección completa contra envíos falsos.
 
 ## Publicar en GitHub Pages
 
-La versión pública es **solo de demostración**: se genera en el navegador, sin servidor ni credenciales. Nunca pongas claves publicitarias en el código.
-
-1. Escribe tu ID de medición `G-…` en `web/src/app/analytics/analytics.config.ts`.
-2. Sube el proyecto a un repositorio de GitHub (público si usas el plan gratuito), en la rama `main`.
+1. Escribe tu ID de medición `G-…` en `src/app/analytics/analytics.config.ts`.
+2. Sube el contenido de esta carpeta a un repositorio de GitHub (público si usas el plan gratuito), rama `main`.
 3. En el repositorio: **Settings → Pages → Source: GitHub Actions**.
 4. En **Actions**, ejecuta "Publicar en GitHub Pages" (después se ejecuta solo con cada cambio).
 
-Para verla en tu equipo tal como se publicará: `npm run start:publica`.
+GitHub Pages sirve para probar. Sus condiciones no permiten usarlo como alojamiento gratuito de un negocio en línea, así que para el uso comercial valora otro alojamiento: basta con subir el contenido de `dist/web/browser/` y devolver `index.html` en las rutas internas.
 
-## Analítica
+## Medir con Google Analytics
 
-Google Analytics 4 solo se carga si el visitante acepta las cookies. Eventos propios: `cambiar_periodo`, `filtrar_plataforma`, `actualizar_datos`, `cambiar_metrica`, `ver_tabla_diaria`, `buscar_campana`, `filtrar_estado`, `ordenar_campanas`. Para ver sus detalles en los informes, registra en GA4 las dimensiones personalizadas `dias`, `plataforma`, `visible`, `metrica`, `estado` y `columna`.
+Solo se carga si el visitante acepta las cookies.
 
-Antes de un uso real, añade tu política de privacidad y de cookies.
-
-## Arquitectura
-
-```
-Navegador (Angular)  ──/api──▶  Servidor (Node)  ──▶  Google · Meta · LinkedIn
-                                 (credenciales)
-```
-
-El navegador **nunca** habla con las plataformas ni conoce las claves.
-
-```
-shared/                     Contrato de datos y datos de demostración comunes
-server/src/
-  config/                   Lectura y validación de variables de entorno
-  connectors/               Un conector por plataforma + el de demostración
-  services/                 Agrega resultados y valida fechas
-  http/                     Rutas y llamadas externas
-web/src/app/
-  domain/                   Cálculos de negocio (TypeScript puro)
-  data/                     Acceso a datos tras una interfaz (DashboardGateway)
-  analytics/                Google Analytics y consentimiento
-  features/dashboard/       Estado (store con signals), página y componentes
-```
-
-### Principios de mantenibilidad aplicados
-
-- **Dependencias hacia dentro:** el dominio no importa Angular ni HTTP; ESLint lo impide.
-- **Puertos y adaptadores:** `PlatformConnector` (servidor) y `DashboardGateway` (web).
-- **Un solo contrato:** un cambio en `shared/` se detecta al compilar ambos lados.
-- **Contenedor y presentación:** la página conecta el estado; los componentes reciben datos y emiten eventos.
-- **Fallos aislados:** si una plataforma falla, las demás se siguen mostrando.
-- **Pocas dependencias:** el servidor no usa ninguna en ejecución; el gráfico es SVG propio.
-
-### Marca
-
-Los archivos del logotipo están en `web/public/brand/` (versión normal, versión para fondo oscuro e icono). Los colores se definen una sola vez en `web/src/styles.scss`.
-
-### Añadir otra plataforma (p. ej. TikTok)
-
-1. Añade su identificador a `PlatformId` en `shared/contract.ts`.
-2. Completa `web/src/app/domain/platform.catalog.ts` (y un color en `styles.scss`) y los perfiles de `shared/demo-data.ts`. El compilador señala ambos.
-3. Crea el conector, sus variables en `config.ts` y regístralo en `registry.ts`.
-
-## Conectar las APIs reales
-
-Copia `server/.env.example` como `server/.env`, rellena solo las plataformas que quieras activar y reinicia. El resto sigue en demostración.
-
-| Plataforma | Qué necesitas | Variables |
+| Evento | Cuándo | Dato |
 |---|---|---|
-| Google Ads (API v26) | Proyecto de Google Cloud con acceso a la API, cliente OAuth y token de actualización (permiso `adwords`). La cuenta de pruebas no accede a datos reales. | `GOOGLE_ADS_*` |
-| Meta (Marketing API v26.0) | App en Meta for Developers y token con permiso `ads_read` (para uso estable, token de usuario del sistema). | `META_*` |
-| LinkedIn (versión 202610) | App con acceso a la Advertising API y token con `r_ads_reporting` y `r_ads`. | `LINKEDIN_*` |
+| `pulsar_cta` | Pulsa un botón de contacto | `origen` |
+| `elegir_servicio` | Marca un servicio | `servicio` |
+| `abrir_pregunta` | Abre una pregunta frecuente | `pregunta` |
+| `iniciar_formulario` | Entra en el formulario | |
+| `error_formulario` | Intenta enviar con errores | `campos` |
+| `generate_lead` | Envía la solicitud | `servicios`, `modo` (`prueba` o `real`) |
+| `fallo_envio` | El envío falla | |
 
-> Los conectores reales están probados con respuestas simuladas, **no contra las APIs reales**. Al conectar cada cuenta, compara las cifras con el panel oficial de la plataforma.
+En GA4, marca `generate_lead` como **evento clave** y registra `origen`, `servicio`, `servicios`, `modo`, `pregunta` y `campos` como dimensiones personalizadas. Embudo: visita → `iniciar_formulario` → `generate_lead`.
 
-## Limitaciones conocidas
+### Saber de qué anuncio llega cada lead
 
-- Los tokens de LinkedIn y Meta caducan; este proyecto no los renueva solo.
-- Todas las cuentas deben usar la misma moneda (`REPORT_CURRENCY`): no hay conversión.
-- Cada plataforma define y atribuye las conversiones a su manera. LinkedIn suma conversiones web y formularios; Meta cuenta la acción `META_CONVERSION_ACTION`.
-- Una cuenta de cada plataforma. Sin caché de resultados.
-- Las versiones de las APIs caducan: revísalas cada pocos meses (constante `API_VERSION` de cada conector).
+Añade parámetros UTM a los enlaces de tus campañas; se guardan en la hoja junto a la solicitud:
 
-## Antes de publicarlo en internet
+```
+https://tu-direccion/?utm_source=linkedin&utm_medium=cpc&utm_campaign=nis2
+```
 
-El servidor **no tiene inicio de sesión** y por eso solo escucha en tu equipo (`127.0.0.1`). Antes de exponerlo con datos reales, añade autenticación, HTTPS, límite de peticiones y un gestor de secretos.
+## Organización del código
+
+```
+src/app/
+  site.config.ts      Datos de la empresa y dirección que recibe los leads
+  domain/             Reglas: lead, servicios, campañas, autochequeo (TypeScript puro)
+  data/               Envío de solicitudes tras una interfaz (LeadGateway)
+  analytics/          Google Analytics y consentimiento
+  layout/             Cabecera, pie y datos de empresa
+  features/landing/   Página principal, textos, autochequeo y formulario
+  features/legal/     Aviso legal y privacidad
+apps-script/          Receptor para Google Sheets y sus pruebas
+```
+
+- **Cambiar dónde se guardan los leads** (un CRM, un servidor propio): crea otra implementación de `LeadGateway` y regístrala en `data/lead.providers.ts`.
+- **Añadir un servicio:** `domain/services.ts`, `features/landing/content.ts` y la lista `SERVICES` de `Codigo.gs`. Las pruebas avisan si no coinciden. Si no es una auditoría, adapta también la página.
+- **Marca:** logotipos en `public/brand/`; colores en `src/styles.scss`.
