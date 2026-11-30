@@ -36,6 +36,7 @@ Recién descargada, el formulario está en **modo de prueba**: funciona, pero no
 6. Pégala en `leadEndpoint` dentro de `src/app/site.config.ts`.
 7. Envía una solicitud de prueba desde la web y comprueba que aparece en la pestaña **Leads**.
 
+
 Si cambias el script después: **Implementar → Gestionar implementaciones → editar → Nueva versión**.
 
 La hoja contiene datos personales: compártela solo con quien los necesite. La URL `/exec` es pública (va dentro de la web); el script valida los datos, descarta duplicados y limita a 40 solicitudes por hora, pero no es una protección completa contra envíos falsos.
