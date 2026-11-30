@@ -1,0 +1,79 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.brand img {
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+}
+
+.notice {
+  padding: 0.75rem 1.5rem;
+  border-radius: 28px 18px 30px 20px;
+  background: var(--accent-soft);
+
+  &.error {
+    background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  }
+}
+
+/* Resumen: la inversión es la piedra grande; el resto la acompaña. */
+.kpis {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+  gap: 1rem;
+}
+
+app-kpi-card {
+  &:nth-child(1) {
+    --text: var(--on-feature);
+    --text-muted: var(--on-feature-muted);
+    border-radius: 72px 36px 80px 40px;
+    background: var(--feature);
+    color: var(--on-feature);
+  }
+
+  &:nth-child(2) {
+    border-radius: var(--shape-b);
+  }
+
+  &:nth-child(3) {
+    border-radius: var(--shape-c);
+  }
+}
+
+@media (max-width: 880px) {
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
