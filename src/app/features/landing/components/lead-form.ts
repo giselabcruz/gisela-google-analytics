@@ -68,6 +68,7 @@ export class LeadForm {
   });
 
   #started = false;
+  readonly #completed = new Set<string>();
   #requestId = '';
 
   protected showError(name: keyof typeof this.form.controls): boolean {
@@ -76,9 +77,19 @@ export class LeadForm {
   }
 
   protected start(): void {
-    if (this.#started) return;
+    if (this.#started || !this.#analytics.active()) return;
     this.#started = true;
     this.#analytics.track('iniciar_formulario', {});
+  }
+
+  /** Al salir de un campo bien rellenado. Envía su nombre, nunca lo escrito. */
+  protected complete(event: FocusEvent): void {
+    const name = (event.target as HTMLElement).getAttribute('formcontrolname');
+    if (!name || name === 'control' || this.#completed.has(name)) return;
+    const control = this.form.get(name);
+    if (!control?.value || control.invalid || !this.#analytics.active()) return;
+    this.#completed.add(name);
+    this.#analytics.track('completar_campo', { campo: name });
   }
 
   protected toggle(service: ServiceId, event: Event): void {

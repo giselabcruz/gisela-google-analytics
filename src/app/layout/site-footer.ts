@@ -9,8 +9,16 @@ import { Analytics } from '../analytics/analytics';
     <footer>
       <p>audito. Auditoría de protección de datos y ciberseguridad para empresas.</p>
       <nav aria-label="Información legal">
-        <a routerLink="/aviso-legal">Aviso legal</a>
-        <a routerLink="/privacidad">Privacidad y cookies</a>
+        <a
+          routerLink="/aviso-legal"
+          (click)="analytics.track('pulsar_enlace', { enlace: 'aviso_legal' })"
+          >Aviso legal</a
+        >
+        <a
+          routerLink="/privacidad"
+          (click)="analytics.track('pulsar_enlace', { enlace: 'privacidad' })"
+          >Privacidad y cookies</a
+        >
         @if (analytics.enabled) {
           <button type="button" (click)="analytics.openPreferences()">
             Preferencias de cookies

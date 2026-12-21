@@ -85,12 +85,17 @@ import { ServiceSelection } from '../service-selection';
 export class ReadinessCheck {
   readonly #analytics = inject(Analytics);
   readonly #selection = inject(ServiceSelection);
+  #used = false;
   readonly #done = signal<ReadonlySet<string>>(new Set());
 
   protected readonly items = CHECK_ITEMS;
   protected readonly pending = computed(() => pendingItems(this.#done()).length);
 
   protected mark(id: string, event: Event): void {
+    if (!this.#used && this.#analytics.active()) {
+      this.#used = true;
+      this.#analytics.track('usar_autochequeo', {});
+    }
     const checked = (event.target as HTMLInputElement).checked;
     this.#done.update((current) => {
       const next = new Set(current);

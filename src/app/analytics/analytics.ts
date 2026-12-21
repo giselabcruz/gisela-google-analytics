@@ -12,7 +12,21 @@ export interface AnalyticsEvents {
   pulsar_cta: { origen: 'cabecera' | 'portada' | 'autochequeo' | 'servicio' };
   elegir_servicio: { servicio: string };
   abrir_pregunta: { pregunta: string };
+  pulsar_enlace: {
+    enlace:
+      | 'menu_servicios'
+      | 'menu_proceso'
+      | 'menu_preguntas'
+      | 'ver_servicios'
+      | 'aviso_legal'
+      | 'privacidad';
+  };
+  ver_seccion: { seccion: string };
+  /** Solo que se ha usado: las respuestas no se envían. */
+  usar_autochequeo: Record<string, never>;
   iniciar_formulario: Record<string, never>;
+  /** Solo el nombre del campo, nunca su contenido. */
+  completar_campo: { campo: string };
   error_formulario: { campos: number };
   generate_lead: { servicios: string; modo: 'prueba' | 'real' };
   fallo_envio: Record<string, never>;
@@ -40,6 +54,9 @@ export class Analytics {
   readonly showBanner = computed(
     () => this.enabled && (this.#consent() === null || this.#editing()),
   );
+
+  /** Hay consentimiento: los eventos se envían. */
+  readonly active = computed(() => this.enabled && this.#consent() === 'granted');
 
   constructor() {
     if (this.enabled && this.#consent() === 'granted') this.#start();

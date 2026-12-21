@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Analytics } from '../../analytics/analytics';
+import { TrackSection } from '../../analytics/track-section';
 import { SERVICE_NAMES, ServiceId } from '../../domain/services';
 import { LeadForm } from './components/lead-form';
 import { ReadinessCheck } from './components/readiness-check';
@@ -9,7 +10,7 @@ import { ServiceSelection } from './service-selection';
 
 @Component({
   selector: 'app-landing-page',
-  imports: [LeadForm, ReadinessCheck, RouterLink],
+  imports: [LeadForm, ReadinessCheck, RouterLink, TrackSection],
   templateUrl: './landing.page.html',
   styleUrl: './landing.page.scss',
 })

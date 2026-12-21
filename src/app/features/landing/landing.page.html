@@ -13,14 +13,25 @@
         (click)="analytics.track('pulsar_cta', { origen: 'portada' })"
         >Pedir diagnóstico gratis</a
       >
-      <a class="text-link" routerLink="/" fragment="servicios">Ver los servicios</a>
+      <a
+        class="text-link"
+        routerLink="/"
+        fragment="servicios"
+        (click)="analytics.track('pulsar_enlace', { enlace: 'ver_servicios' })"
+        >Ver los servicios</a
+      >
     </div>
     <p class="note">30 minutos, sin compromiso.</p>
   </div>
   <app-readiness-check />
 </section>
 
-<section id="servicios" class="section" aria-labelledby="servicios-titulo">
+<section
+  id="servicios"
+  appTrackSection="servicios"
+  class="section"
+  aria-labelledby="servicios-titulo"
+>
   <h2 id="servicios-titulo">Qué podemos hacer por tu empresa</h2>
   <div class="audits">
     @for (service of audits; track service.id) {
@@ -53,7 +64,7 @@
   </article>
 </section>
 
-<section id="proceso" class="section" aria-labelledby="proceso-titulo">
+<section id="proceso" appTrackSection="proceso" class="section" aria-labelledby="proceso-titulo">
   <h2 id="proceso-titulo">Cómo trabajamos</h2>
   <ol class="steps">
     @for (step of steps; track step.title) {
@@ -66,7 +77,12 @@
   </ol>
 </section>
 
-<section id="preguntas" class="section questions" aria-labelledby="preguntas-titulo">
+<section
+  id="preguntas"
+  appTrackSection="preguntas"
+  class="section questions"
+  aria-labelledby="preguntas-titulo"
+>
   <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
   <div>
     @for (item of questions; track item.id) {
@@ -78,6 +94,6 @@
   </div>
 </section>
 
-<section id="contacto" class="section" aria-labelledby="contacto-titulo">
+<section id="contacto" appTrackSection="contacto" class="section" aria-labelledby="contacto-titulo">
   <app-lead-form />
 </section>

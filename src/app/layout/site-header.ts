@@ -14,9 +14,27 @@ import { Analytics } from '../analytics/analytics';
         </picture>
       </a>
       <nav aria-label="Principal">
-        <a class="section-link" routerLink="/" fragment="servicios">Servicios</a>
-        <a class="section-link" routerLink="/" fragment="proceso">Cómo trabajamos</a>
-        <a class="section-link" routerLink="/" fragment="preguntas">Preguntas</a>
+        <a
+          class="section-link"
+          routerLink="/"
+          fragment="servicios"
+          (click)="analytics.track('pulsar_enlace', { enlace: 'menu_servicios' })"
+          >Servicios</a
+        >
+        <a
+          class="section-link"
+          routerLink="/"
+          fragment="proceso"
+          (click)="analytics.track('pulsar_enlace', { enlace: 'menu_proceso' })"
+          >Cómo trabajamos</a
+        >
+        <a
+          class="section-link"
+          routerLink="/"
+          fragment="preguntas"
+          (click)="analytics.track('pulsar_enlace', { enlace: 'menu_preguntas' })"
+          >Preguntas</a
+        >
         <a
           class="button"
           routerLink="/"
