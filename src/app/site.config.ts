@@ -7,7 +7,7 @@ export const SITE = {
    * Dirección que recibe las solicitudes (termina en `/exec`). Ver README, "Recibir los leads".
    * Vacía = modo de prueba: el formulario funciona, pero no envía ni guarda nada.
    */
-  leadEndpoint: '',
+  leadEndpoint: 'https://script.google.com/macros/s/AKfycbzJcwmjhjAOykVpsaA_kNc2bMtWhddcosP6Tw_qpHEAbG8R-kXoaUPfWw7f9DJkWiim/exec',
 
   /** Datos legales. Lo que siga entre corchetes aparece resaltado como pendiente. */
   company: {
